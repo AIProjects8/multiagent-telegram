@@ -7,7 +7,6 @@ Create Date: 2024-12-08 22:00:00.000000
 """
 from typing import Sequence, Union
 import json
-from datetime import time
 
 from alembic import op
 import sqlalchemy as sa
@@ -203,26 +202,6 @@ def upgrade() -> None:
                     "city_lon": 19.0232
                 }),
                 "questionnaire_completed": True
-            }
-        )
-    
-    existing_scheduler = conn.execute(
-        text("SELECT id FROM scheduler WHERE user_id = :user_id AND agent_id = :agent_id AND time = :time"),
-        {"user_id": user_id, "agent_id": weather_agent_id, "time": time(7, 0)}
-    ).fetchone()
-    
-    if not existing_scheduler:
-        conn.execute(
-            text("""
-                INSERT INTO scheduler (user_id, agent_id, time, prompt, message_type)
-                VALUES (:user_id, :agent_id, :time, :prompt, :message_type)
-            """),
-            {
-                "user_id": user_id,
-                "agent_id": weather_agent_id,
-                "time": time(7, 0),
-                "prompt": "Agent pogoda. Prognoza pogody.",
-                "message_type": "voice"
             }
         )
 
