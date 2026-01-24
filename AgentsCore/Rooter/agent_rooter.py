@@ -118,6 +118,14 @@ class AgentRooter:
                 return agent
         return None
     
+    def is_only_switch_command(self, text: str) -> bool:
+        msg = text.lower()
+        for kw in self._agent_map.keys():
+            switch_cmd = f"{self._app_keyword} {kw}"
+            if msg == switch_cmd:
+                return True
+        return False
+    
     def _extract_words(self, text: str) -> list:
         text_lower = text.lower().strip()
         return re.findall(r'\b\w+\b', text_lower, re.UNICODE)

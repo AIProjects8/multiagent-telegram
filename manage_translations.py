@@ -8,9 +8,42 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+def _load_agents_directories() -> list[Path]:
+    directories = [PROJECT_ROOT / "Agents"]
+    agents_dir = os.getenv("AGENTS_DIR", "").strip()
+    if agents_dir:
+        external_path = (PROJECT_ROOT / agents_dir).resolve()
+        if external_path.exists() and external_path.is_dir():
+            directories.append(external_path)
+        else:
+            print(f"Warning: AGENTS_DIR path does not exist: {external_path}")
+    return directories
+
+agents_directories = _load_agents_directories()
+
+def _load_all_agents() -> list[tuple[str, Path]]:
+    agents = []
+    for directory in agents_directories:
+        for item in directory.iterdir():
+            if item.is_dir() and item.name.endswith("Agent"):
+                agents.append((item.name, item))
+    return agents
+
+all_agents = _load_all_agents()
+
+def find_agent_path(agent_name: str) -> Path | None:
+    for name, path in all_agents:
+        if name == agent_name:
+            return path
+    return None
 
 def run_command(cmd, cwd=None):
-    """Run a shell command and return the result"""
     try:
         result = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
         if result.returncode != 0:
@@ -22,19 +55,12 @@ def run_command(cmd, cwd=None):
         print(f"Exception running command {cmd}: {e}")
         return False
 
-def update_translations(agent_name):
-    """Update translations for a specific agent"""
-    agent_path = Path(f"Agents/{agent_name}")
-    if not agent_path.exists():
-        print(f"Agent {agent_name} not found")
-        return False
-    
+def update_translations_for_path(agent_name: str, agent_path: Path):
     locale_path = agent_path / "locale"
     if not locale_path.exists():
         print(f"Locale directory not found for {agent_name}")
         return False
     
-    # Update PO files from source
     for lang_dir in locale_path.iterdir():
         if lang_dir.is_dir() and lang_dir.name != "en":
             lc_messages = lang_dir / "LC_MESSAGES"
@@ -44,7 +70,6 @@ def update_translations(agent_name):
                 
                 if po_file.exists():
                     print(f"Compiling {po_file} to {mo_file}")
-                    # Use absolute paths for the command
                     po_abs = po_file.absolute()
                     mo_abs = mo_file.absolute()
                     if run_command(f"msgfmt {po_abs} -o {mo_abs}", cwd=lc_messages):
@@ -53,6 +78,14 @@ def update_translations(agent_name):
                         print(f"✗ Failed to compile {lang_dir.name} for {agent_name}")
     
     return True
+
+def update_translations(agent_name: str):
+    agent_path = find_agent_path(agent_name)
+    if not agent_path:
+        print(f"Agent {agent_name} not found in any directory")
+        return False
+    
+    return update_translations_for_path(agent_name, agent_path)
 
 def update_rooter_translations():
     """Update translations for Rooter"""
@@ -85,37 +118,32 @@ def update_rooter_translations():
     return True
 
 def update_all_translations():
-    """Update translations for all agents and Rooter"""
-    agents = ["WeatherAgent", "TimeAgent", "DefaultAgent", "ConfigurationAgent", "YoutubeAgent"]
+    print("Scanning agent directories:")
+    for directory in agents_directories:
+        print(f"  - {directory}")
     
-    print("Updating translations for all agents...")
-    for agent in agents:
-        print(f"\nProcessing {agent}...")
-        update_translations(agent)
+    agents = all_agents
+    
+    print(f"\nUpdating translations for {len(agents)} agents...")
+    for agent_name, agent_path in agents:
+        print(f"\nProcessing {agent_name} ({agent_path})...")
+        update_translations_for_path(agent_name, agent_path)
     
     update_rooter_translations()
     
     print("\nTranslation update complete!")
 
-def extract_messages(agent_name):
-    """Extract messages from Python files for a specific agent"""
-    agent_path = Path(f"Agents/{agent_name}")
-    if not agent_path.exists():
-        print(f"Agent {agent_name} not found")
-        return False
-    
+def extract_messages_for_path(agent_name: str, agent_path: Path):
     locale_path = agent_path / "locale"
     if not locale_path.exists():
         print(f"Locale directory not found for {agent_name}")
         return False
     
-    # Find Python files in the agent directory
     python_files = list(agent_path.rglob("*.py"))
     if not python_files:
         print(f"No Python files found in {agent_name}")
         return False
     
-    # Create POT file
     pot_file = locale_path / "messages.pot"
     files_arg = " ".join(str(f) for f in python_files)
     
@@ -125,7 +153,6 @@ def extract_messages(agent_name):
     if run_command(cmd, cwd=agent_path):
         print(f"✓ Created {pot_file}")
         
-        # Update existing PO files
         for lang_dir in locale_path.iterdir():
             if lang_dir.is_dir() and lang_dir.name != "en":
                 lc_messages = lang_dir / "LC_MESSAGES"
@@ -143,19 +170,40 @@ def extract_messages(agent_name):
     
     return True
 
-def extract_all_messages():
-    """Extract messages for all agents"""
-    agents = ["WeatherAgent", "TimeAgent", "DefaultAgent", "ConfigurationAgent", "YoutubeAgent"]
+def extract_messages(agent_name: str):
+    agent_path = find_agent_path(agent_name)
+    if not agent_path:
+        print(f"Agent {agent_name} not found in any directory")
+        return False
     
-    print("Extracting messages for all agents...")
-    for agent in agents:
-        print(f"\nProcessing {agent}...")
-        extract_messages(agent)
+    return extract_messages_for_path(agent_name, agent_path)
+
+def extract_all_messages():
+    print("Scanning agent directories:")
+    for directory in agents_directories:
+        print(f"  - {directory}")
+    
+    agents = all_agents
+    
+    print(f"\nExtracting messages for {len(agents)} agents...")
+    for agent_name, agent_path in agents:
+        print(f"\nProcessing {agent_name} ({agent_path})...")
+        extract_messages_for_path(agent_name, agent_path)
     
     print("\nMessage extraction complete!")
 
+def list_agents():
+    print("Agent directories:")
+    for directory in agents_directories:
+        print(f"  - {directory}")
+    
+    agents = all_agents
+    
+    print(f"\nDiscovered {len(agents)} agents:")
+    for agent_name, agent_path in agents:
+        print(f"  - {agent_name} ({agent_path})")
+
 def main():
-    """Main function"""
     if len(sys.argv) < 2:
         print("Usage: python manage_translations.py <command> [agent_name]")
         print("\nCommands:")
@@ -163,9 +211,11 @@ def main():
         print("  extract [agent_name] - Extract messages from source files")
         print("  update-all           - Update all agents' translations")
         print("  extract-all          - Extract messages from all agents")
+        print("  list                 - List all discovered agents")
         print("\nExamples:")
         print("  python manage_translations.py update WeatherAgent")
         print("  python manage_translations.py extract-all")
+        print("  python manage_translations.py list")
         return
     
     command = sys.argv[1]
@@ -189,6 +239,9 @@ def main():
     
     elif command == "extract-all":
         extract_all_messages()
+    
+    elif command == "list":
+        list_agents()
     
     else:
         print(f"Unknown command: {command}")

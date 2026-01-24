@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional, Callable
 import gettext
 import logging
+import inspect
 from pathlib import Path
 from Modules.MessageProcessor.message_processor import Message
 from Modules.UserManager.user_manager import UserManager
@@ -48,8 +49,8 @@ class AgentBase(ABC):
                 self._translator = gettext.NullTranslations()
             else:
                 try:
-                    agent_name = self.name.capitalize() + "Agent"
-                    agent_dir = Path(__file__).parent / agent_name
+                    agent_file = Path(inspect.getfile(self.__class__)).resolve()
+                    agent_dir = agent_file.parent
                     locale_dir = agent_dir / 'locale'
                     mo_file = locale_dir / user_lang / 'LC_MESSAGES' / 'messages.mo'
                     

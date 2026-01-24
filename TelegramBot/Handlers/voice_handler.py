@@ -46,7 +46,7 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if switched:
         await update.message.reply_text(f"Switched to agent: {get_agent_rooter().current_agents[user_id]['name']}")
     
-    if not MessageProcessor.should_process_message(message_obj.text):
+    if get_agent_rooter().is_only_switch_command(message_obj.text):
         return
     
     os.remove(audio_path)

@@ -43,7 +43,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if switch_message:
         await update.message.reply_text(switch_message)
 
-    if not MessageProcessor.should_process_message(message_obj.text):
+    if get_agent_rooter().is_only_switch_command(message_obj.text):
         return
 
     async def send_message(text: str):
