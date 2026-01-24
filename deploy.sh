@@ -78,7 +78,7 @@ fi
 echo ""
 
 echo "Step 6: Building Docker images..."
-$COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" build --no-cache
+$COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" build --no-cache || true
 echo ""
 
 echo "Step 7: Ensuring database is running..."
