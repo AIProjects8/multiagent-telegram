@@ -66,7 +66,7 @@ fi
 echo ""
 
 echo "Step 5: Building Docker images..."
-$COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" build --no-cache
+BUILDX_NO_DEFAULT_ATTESTATIONS=1 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" build --no-cache
 echo ""
 
 echo "Step 6: Ensuring database is running..."
@@ -102,6 +102,9 @@ else
     echo "To debug, run: $COMPOSE_CMD -f $COMPOSE_FILE -f $PROD_COMPOSE_FILE run --rm bot alembic upgrade head"
     exit 1
 fi
+
+echo "Current migration status:"
+$COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" run --rm bot sh -c "cd /app && alembic current"
 echo ""
 
 echo "Step 9: Starting bot and scheduler services..."
