@@ -51,7 +51,11 @@ fi
 echo "Step 4: Updating localizations (generating .mo files)..."
 if command -v python3 &> /dev/null; then
     if [ -f "manage_translations.py" ]; then
-        python3 -m pip install --user -q python-dotenv 2>/dev/null || true
+        if ! python3 -m pip --version &> /dev/null; then
+            echo "Installing pip..."
+            sudo apt-get update -qq && sudo apt-get install -y -qq python3-pip
+        fi
+        python3 -m pip install --user -q python-dotenv
         python3 manage_translations.py update-all
         echo "✓ Localizations updated"
     else
