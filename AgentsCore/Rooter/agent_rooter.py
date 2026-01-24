@@ -1,5 +1,6 @@
 from SqlDB.database import Session, engine
 from SqlDB.models import Agent, AgentItem
+import logging
 import os
 import json
 import gettext
@@ -12,6 +13,8 @@ from .agent_factory import AgentFactory
 from Agents.agent_base import AgentBase
 from Modules.MessageProcessor.message_processor import Message
 from Modules.UserManager.user_manager import UserManager
+
+logger = logging.getLogger(__name__)
 
 class AgentRooter:
     _instance = None
@@ -46,6 +49,10 @@ class AgentRooter:
             agents = session.query(Agent).all()
             
             for agent in agents:
+                if not AgentFactory.agent_exists(agent.name):
+                    logger.warning(f"Agent '{agent.name}' is in the database but has no corresponding folder in agents directories")
+                    continue
+                    
                 keywords = [k.strip().lower() for k in agent.keywords.split(',') if k.strip()]
                 agent_configuration = agent.configuration
                 if isinstance(agent_configuration, str):
@@ -62,6 +69,7 @@ class AgentRooter:
                     self._agent_map[kw] = agent_obj
                 if agent.name == 'default':
                     self._default_agent = agent_obj
+                logger.info(f"Agent '{agent.name}' loaded successfully")
         finally:
             session.close()
 

@@ -99,25 +99,25 @@ def upgrade() -> None:
     agents_data = [
         {
             'name': 'configuration',
-            'keywords': 'konfiguracja,konfig,config',
+            'keywords': 'configuration,konfiguracja,konfig,config',
             'configuration': json.dumps({'temperature': 0.1}),
             'display_name': json.dumps({"en": "Configuration", "pl": "Konfiguracja"})
         },
         {
             'name': 'weather',
-            'keywords': 'pogoda,pogodowy,pogodny,pogodę,pogode',
+            'keywords': 'weather,pogoda,pogodowy,pogodny,pogodę,pogode',
             'configuration': json.dumps({'temperature': 0.7}),
             'display_name': json.dumps({"en": "Weather", "pl": "Pogoda"})
         },
         {
             'name': 'default',
-            'keywords': 'domyślny, default',
+            'keywords': 'domyślny,default',
             'configuration': json.dumps({'temperature': 0.7}),
             'display_name': json.dumps({"en": "Default", "pl": "Domyślny"})
         },
         {
             'name': 'time',
-            'keywords': 'czas,zegarek',
+            'keywords': 'time,clock,czas,zegarek',
             'configuration': json.dumps({'temperature': 0.7}),
             'display_name': json.dumps({"en": "Time", "pl": "Czas"})
         },
@@ -129,7 +129,7 @@ def upgrade() -> None:
         },
         {
             'name': 'calculator',
-            'keywords': 'kalkulator',
+            'keywords': 'calculator,calc,kalkulator',
             'configuration': json.dumps({'temperature': 0.2}),
             'display_name': json.dumps({"en": "Calculator", "pl": "Kalkulator"})
         }

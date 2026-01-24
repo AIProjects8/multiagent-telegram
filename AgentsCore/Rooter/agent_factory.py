@@ -28,6 +28,7 @@ class AgentFactory:
         if not external_path.exists() or not external_path.is_dir():
             logger.warning(f"AGENTS_DIR not found: {external_path}")
             return None
+        logger.info(f"AGENTS_DIR is set, loading external agents from: {external_path}")
         return external_path
     
     @classmethod
@@ -123,3 +124,8 @@ class AgentFactory:
     def get_available_agents(cls) -> list[str]:
         agents_index = cls._get_agents_index()
         return sorted(list(agents_index.keys()))
+    
+    @classmethod
+    def agent_exists(cls, agent_name: str) -> bool:
+        agents_index = cls._get_agents_index()
+        return agent_name.lower() in agents_index

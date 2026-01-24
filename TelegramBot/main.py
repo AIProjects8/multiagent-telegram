@@ -13,6 +13,7 @@ from TelegramBot.Commands.start_command import start_command
 from TelegramBot.Commands.help_command import help_command
 from TelegramBot.Commands.version_command import version_command
 from TelegramBot.Handlers.errors_handler import error
+from AgentsCore.Rooter.agent_rooter import get_agent_rooter
 import logging
 
 config = Config.from_env()
@@ -20,6 +21,9 @@ config.validate()
 
 def start():
     print("Starting bot...")
+    print("Loading agents...")
+    get_agent_rooter()
+    print("Agents loaded.")
     
     app = Application.builder().token(config.telegram_bot_token).build()
     
@@ -45,6 +49,13 @@ if __name__ == "__main__":
         ]
     )
     
+    print("""
+ __  __  _   _  _    _____  ___    _    ____  _____  _   _  _____ 
+|  \/  || | | || |  |_   _||_ _|  / \  / ___|| ____|| \ | ||_   _|
+| |\/| || | | || |    | |   | |  / _ \| |  _ |  _|  |  \| |  | |  
+| |  | || |_| || |___ | |   | | / ___ \ |_| || |___ | |\  |  | |  
+|_|  |_| \___/ |_____||_|  |___/_/   \_\____||_____||_| \_|  |_|  
+""")
     print(f"Starting telegram bot. Version {VERSION}")
     
     logging.getLogger('httpx').setLevel(logging.WARNING)

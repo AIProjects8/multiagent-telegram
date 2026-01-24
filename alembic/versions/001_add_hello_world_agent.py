@@ -20,6 +20,19 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     conn = op.get_bind()
     
+    keyword_updates = [
+        {"name": "configuration", "keywords": "configuration,konfiguracja,konfig,config"},
+        {"name": "weather", "keywords": "weather,pogoda,pogodowy,pogodny,pogodę,pogode"},
+        {"name": "time", "keywords": "time,clock,czas,zegarek"},
+        {"name": "calculator", "keywords": "calculator,calc,kalkulator"},
+    ]
+    
+    for update in keyword_updates:
+        conn.execute(
+            text("UPDATE agents SET keywords = :keywords WHERE name = :name"),
+            update
+        )
+    
     existing_agent = conn.execute(
         text("SELECT id FROM agents WHERE name = :name"),
         {"name": "helloworld"}
