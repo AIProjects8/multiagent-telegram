@@ -1,6 +1,9 @@
-VERSION = "0.0.21"
+VERSION = "0.0.22"
 
 ReleaseNotes = """
+0.0.22:
+- Added DatabaseAgent to the project.
+
 0.0.21:
 - Fixed WeatherAgent to display day names in user's selected language.
 - Fixed YoutubeAgent to generate summaries in user's selected language.
