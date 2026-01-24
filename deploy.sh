@@ -65,23 +65,11 @@ else
 fi
 echo ""
 
-echo "Step 5: Updating Docker Compose plugin..."
-if ! sudo apt-get install -y -qq docker-compose-plugin 2>/dev/null; then
-    echo "Adding Docker repository..."
-    sudo install -m 0755 -d /etc/apt/keyrings
-    sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-    sudo chmod a+r /etc/apt/keyrings/docker.asc
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-    sudo apt-get update -qq
-    sudo apt-get install -y -qq docker-compose-plugin
-fi
-echo ""
-
-echo "Step 6: Building Docker images..."
+echo "Step 5: Building Docker images..."
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" build --no-cache || true
 echo ""
 
-echo "Step 7: Ensuring database is running..."
+echo "Step 6: Ensuring database is running..."
 if ! $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" ps | grep -q "postgres.*Up"; then
     echo "Starting database..."
     $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" up -d postgres
@@ -90,7 +78,7 @@ else
 fi
 echo ""
 
-echo "Step 8: Waiting for database to be ready..."
+echo "Step 7: Waiting for database to be ready..."
 for i in {1..30}; do
     if $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" exec -T postgres pg_isready > /dev/null 2>&1; then
         echo "✓ Database is ready"
@@ -104,7 +92,7 @@ for i in {1..30}; do
 done
 sleep 2
 
-echo "Step 9: Running database migrations (Alembic)..."
+echo "Step 8: Running database migrations (Alembic)..."
 echo "Running migrations in temporary container..."
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" run --rm bot sh -c "cd /app && alembic upgrade head"
 if [ $? -eq 0 ]; then
@@ -119,15 +107,15 @@ echo "Current migration status:"
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" run --rm bot sh -c "cd /app && alembic current"
 echo ""
 
-echo "Step 10: Starting bot and scheduler services..."
+echo "Step 9: Starting bot and scheduler services..."
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" up -d bot scheduler
 echo ""
 
-echo "Step 11: Checking service status..."
+echo "Step 10: Checking service status..."
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" ps
 echo ""
 
-echo "Step 12: Viewing logs (last 50 lines)..."
+echo "Step 11: Viewing logs (last 50 lines)..."
 echo "--- Bot logs ---"
 $COMPOSE_CMD -f "$COMPOSE_FILE" -f "$PROD_COMPOSE_FILE" logs --tail=50 bot
 echo ""
