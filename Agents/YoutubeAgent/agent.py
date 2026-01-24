@@ -88,7 +88,8 @@ class YoutubeAgent(AgentBase):
                 summary_content = await summarize_transcription(
                     transcription,
                     self.llm,
-                    stream_chunk=stream_chunk
+                    stream_chunk=stream_chunk,
+                    language=user_language
                 )
                 
                 full_summary = header + summary_content

@@ -58,3 +58,24 @@ msgstr " i "
 
 msgid "No weather data available."
 msgstr "Brak dostępnych danych pogodowych."
+
+msgid "Monday"
+msgstr "poniedziałek"
+
+msgid "Tuesday"
+msgstr "wtorek"
+
+msgid "Wednesday"
+msgstr "środę"
+
+msgid "Thursday"
+msgstr "czwartek"
+
+msgid "Friday"
+msgstr "piątek"
+
+msgid "Saturday"
+msgstr "sobotę"
+
+msgid "Sunday"
+msgstr "niedzielę"

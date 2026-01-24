@@ -1,6 +1,11 @@
-VERSION = "0.0.20"
+VERSION = "0.0.21"
 
 ReleaseNotes = """
+0.0.21:
+- Fixed WeatherAgent to display day names in user's selected language.
+- Fixed YoutubeAgent to generate summaries in user's selected language.
+- Added support for multi-word agent keywords (e.g., "hello world").
+
 0.0.20:
 - It's possible to load from external folder specified in AGENTS_DIR environment variable.
 - Added dev_start.py, dev_stop.py, dev_restart.py scripts to start, stop and restart the development environment.

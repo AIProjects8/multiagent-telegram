@@ -2,7 +2,7 @@ from typing import Dict, Any, Callable
 from datetime import datetime
 import pytz
 
-from Modules.TranslationTools.pl.constants import day_names
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 def format_weather_response(weather_data: Dict[str, Any], city_name: str, translate_func: Callable[[str], str]) -> str:
     if "error" in weather_data:
@@ -18,13 +18,10 @@ def format_weather_response(weather_data: Dict[str, Any], city_name: str, transl
     max_temp = max(temps) if temps else None
     
     now = datetime.now()
+    day_name = translate_func(DAY_NAMES[now.weekday()])
+    date_str = f"{now.day:02d}.{now.month:02d}.{now.year}"
 
-    day_name = day_names[now.weekday()]
-    day = now.day
-    month = now.month
-    year = now.year
-
-    response = translate_func("Weather forecast for {city} on {day} {date}. ").format(city=city_name, day=day_name, date=f"{day:02d}.{month:02d}.{year}")
+    response = translate_func("Weather forecast for {city} on {day} {date}. ").format(city=city_name, day=day_name, date=date_str)
     
     if min_temp is not None and max_temp is not None:
         min_temp_rounded = round(min_temp)
