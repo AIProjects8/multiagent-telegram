@@ -13,3 +13,18 @@ msgstr ""
 
 msgid "Hey, I'm database agent"
 msgstr "Hey, I'm database agent"
+
+msgid "Error processing database request: {error}"
+msgstr "Error processing database request: {error}"
+
+msgid "Database connection established successfully"
+msgstr "Database connection established successfully"
+
+msgid "Failed to connect to database"
+msgstr "Failed to connect to database"
+
+msgid "Query executed successfully"
+msgstr "Query executed successfully"
+
+msgid "No results found"
+msgstr "No results found"

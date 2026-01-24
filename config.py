@@ -26,6 +26,10 @@ class Config:
     proxy_password: str
     youtube_api_key: str
 
+    @property
+    def database_uri(self) -> str:
+        return f"postgresql://{self.postgres_user}:{self.postgres_password}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+
     @classmethod
     def from_env(cls) -> 'Config':
         load_dotenv()
