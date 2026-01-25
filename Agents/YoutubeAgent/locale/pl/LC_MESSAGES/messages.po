@@ -44,3 +44,18 @@ msgstr "Transkrypcja niedostępna w języku {language}. Próba pobrania w język
 msgid "Transcription not available in English."
 msgstr "Transkrypcja niedostępna w języku angielskim."
 
+msgid "No sessions available."
+msgstr "Brak dostępnych sesji."
+
+msgid "If you want to switch session print: switch session <number>."
+msgstr "Aby przełączyć sesję wpisz: switch session <number>."
+
+msgid "Invalid session number."
+msgstr "Nieprawidłowy numer sesji."
+
+msgid "Switched to session: {title}"
+msgstr "Przełączono na sesję: {title}"
+
+msgid "Session cleared. Insert youtube link to generate summary."
+msgstr "Sesja została wyczyszczona. Wklej link z YouTube, aby wygenerować podsumowanie."
+

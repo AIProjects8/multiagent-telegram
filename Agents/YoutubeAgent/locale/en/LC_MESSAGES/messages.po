@@ -44,3 +44,18 @@ msgstr "Transcription not available in {language}. Trying English..."
 msgid "Transcription not available in English."
 msgstr "Transcription not available in English."
 
+msgid "No sessions available."
+msgstr "No sessions available."
+
+msgid "If you want to switch session print: switch session <number>."
+msgstr "If you want to switch session print: switch session <number>."
+
+msgid "Invalid session number."
+msgstr "Invalid session number."
+
+msgid "Switched to session: {title}"
+msgstr "Switched to session: {title}"
+
+msgid "Session cleared. Insert youtube link to generate summary."
+msgstr "Session cleared. Insert youtube link to generate summary."
+
