@@ -1,6 +1,9 @@
-VERSION = "0.0.22"
+VERSION = "0.0.23"
 
 ReleaseNotes = """
+0.0.23:
+- Default agent answers with with stream response.
+
 0.0.22:
 - Added DatabaseAgent to the project.
 

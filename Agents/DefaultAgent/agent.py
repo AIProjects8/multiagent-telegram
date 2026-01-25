@@ -1,6 +1,7 @@
 from Agents.agent_base import AgentBase
+from Agents.streaming_utils import stream_llm_response
 from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from config import Config
 from typing import Any, Callable
 from Modules.MessageProcessor.message_processor import Message
@@ -22,8 +23,11 @@ class DefaultAgent(AgentBase):
         messages = [SystemMessage(content=system_prompt)] + chat_history + [HumanMessage(content=message.text)]
         
         try:
-            response = self.llm.invoke(messages)
-            response_content = response.content
+            if stream_chunk:
+                response_content = await stream_llm_response(self.llm, messages, stream_chunk)
+            else:
+                response = await self.llm.ainvoke(messages)
+                response_content = response.content
             
             if response_content == '':
                 raise Exception(self._("Response content is empty"))
