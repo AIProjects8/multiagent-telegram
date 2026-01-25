@@ -43,7 +43,7 @@ class Config:
             openai_api_key=os.getenv("OPENAI_API_KEY"),
             langsmith_api_key=os.getenv("LANGSMITH_API_KEY"),
             open_weather_map_api_key=os.getenv("OPEN_WEATHER_MAP_API_KEY"),
-            voice_response=os.getenv("VOICE_RESPONSE"),
+            voice_response=os.getenv("VOICE_RESPONSE", "false").lower() == "true",
             gpt_model=os.getenv("GPT_MODEL"),
             allowed_user_ids=allowed_user_ids,
             app_keyword=os.getenv("APP_KEYWORD"),
@@ -71,8 +71,6 @@ class Config:
             missing_vars.append("LANGSMITH_API_KEY")
         if not self.open_weather_map_api_key:
             missing_vars.append("OPEN_WEATHER_MAP_API_KEY")
-        if not self.voice_response:
-            missing_vars.append("VOICE_RESPONSE")
         if not self.gpt_model:
             missing_vars.append("GPT_MODEL")
         if not self.allowed_user_ids:

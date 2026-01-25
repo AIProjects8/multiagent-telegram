@@ -1,6 +1,9 @@
-VERSION = "0.0.23"
+VERSION = "0.0.24"
 
 ReleaseNotes = """
+0.0.24:
+- it's possible to send voice messages and get text response from the bot.
+
 0.0.23:
 - Default agent answers with with stream response.
 
