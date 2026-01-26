@@ -44,3 +44,23 @@ msgstr "Transkrypcja niedostępna w języku {language}. Próba pobrania w język
 msgid "Transcription not available in English."
 msgstr "Transkrypcja niedostępna w języku angielskim."
 
+msgid "No sessions found. Please paste a YouTube link to start a new session."
+msgstr "Nie znaleziono sesji. Wklej link YouTube, aby rozpocząć nową sesję."
+
+msgid "If you want to switch session print: switch session <number>."
+msgstr "Jeśli chcesz przełączyć sesję, wpisz: przełącz sesję <numer>."
+
+msgid "Invalid session number. Please list sessions first."
+msgstr "Nieprawidłowy numer sesji. Najpierw wypisz sesje."
+
+msgid "Switched to session: {title}"
+msgstr "Przełączono na sesję: {title}"
+
+msgid "Session cleared. Please paste a YouTube link to start a new session or use 'list sessions' to view previous sessions."
+msgstr "Sesja wyczyszczona. Wklej link YouTube, aby rozpocząć nową sesję lub użyj 'wypisz sesje', aby wyświetlić poprzednie sesje."
+
+msgid "Session already exists. Switched to: {title}"
+msgstr "Sesja już istnieje. Przełączono na: {title}"
+
+msgid "Generate a one-sentence summary of the following transcription. Keep it very brief and to the point.\n\nTranscription:\n{transcription}"
+msgstr "Wygeneruj jednostronicowe podsumowanie poniższej transkrypcji. Niech będzie bardzo krótkie i na temat.\n\nTranskrypcja:\n{transcription}"

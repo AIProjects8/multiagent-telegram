@@ -38,6 +38,7 @@ class AgentItem(Base):
     agent_id = Column(PostgresUUID(as_uuid=True), ForeignKey('agents.id'), nullable=False)
     questionnaire_answers = Column(JSON)
     questionnaire_completed = Column(Boolean, default=False, nullable=False)
+    current_state = Column(JSON, nullable=True)
 
 
 class Scheduler(Base):
@@ -63,3 +64,14 @@ class ConversationHistory(Base):
     content = Column(Text, nullable=False)
     timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
     session_id = Column(String(255), nullable=False)
+
+
+class SessionSummary(Base):
+    __tablename__ = 'session_summary'
+
+    id = Column(String(255), primary_key=True)
+    user_id = Column(PostgresUUID(as_uuid=True), ForeignKey('users.id'), nullable=False)
+    agent_id = Column(PostgresUUID(as_uuid=True), ForeignKey('agents.id'), nullable=False)
+    title = Column(Text, nullable=True)
+    short_description = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
