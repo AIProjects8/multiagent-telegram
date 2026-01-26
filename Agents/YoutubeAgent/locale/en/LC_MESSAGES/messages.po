@@ -44,3 +44,23 @@ msgstr "Transcription not available in {language}. Trying English..."
 msgid "Transcription not available in English."
 msgstr "Transcription not available in English."
 
+msgid "No sessions found. Please paste a YouTube link to start a new session."
+msgstr "No sessions found. Please paste a YouTube link to start a new session."
+
+msgid "If you want to switch session print: switch session <number>."
+msgstr "If you want to switch session print: switch session <number>."
+
+msgid "Invalid session number. Please list sessions first."
+msgstr "Invalid session number. Please list sessions first."
+
+msgid "Switched to session: {title}"
+msgstr "Switched to session: {title}"
+
+msgid "Session cleared. Please paste a YouTube link to start a new session or use 'list sessions' to view previous sessions."
+msgstr "Session cleared. Please paste a YouTube link to start a new session or use 'list sessions' to view previous sessions."
+
+msgid "Session already exists. Switched to: {title}"
+msgstr "Session already exists. Switched to: {title}"
+
+msgid "Generate a one-sentence summary of the following transcription. Keep it very brief and to the point.\n\nTranscription:\n{transcription}"
+msgstr "Generate a one-sentence summary of the following transcription. Keep it very brief and to the point.\n\nTranscription:\n{transcription}"

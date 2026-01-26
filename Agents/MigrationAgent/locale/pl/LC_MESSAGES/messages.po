@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MigrationAgent 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 12:00+0000\n"
+"PO-Revision-Date: 2024-01-01 12:00+0000\n"
+"Last-Translator: \n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "YouTube agent not found in database."
+msgstr "Agent YouTube nie został znaleziony w bazie danych."
+
+msgid "No YouTube sessions found to migrate."
+msgstr "Nie znaleziono sesji YouTube do migracji."
+
+msgid "Found {count} sessions to process."
+msgstr "Znaleziono {count} sesji do przetworzenia."
+
+msgid "Processed {count} sessions..."
+msgstr "Przetworzono {count} sesji..."
+
+msgid "Migration complete. Migrated: {migrated}, Skipped: {skipped}, Errors: {errors}"
+msgstr "Migracja zakończona. Zmigrowano: {migrated}, Pominięto: {skipped}, Błędy: {errors}"
+
+msgid "This agent is used for migrating YouTube session data. Type 'migrate' to start the migration process."
+msgstr "Ten agent służy do migracji danych sesji YouTube. Wpisz 'migruj', aby rozpocząć proces migracji."
