@@ -172,6 +172,53 @@ class YoutubeAgent(AgentBase):
                     "messages": [AIMessage(content=response)]
                 }
             
+            existing_history = self.conversation_service.get_conversation_history(
+                self.user_id,
+                self.agent_id,
+                limit=None,
+                exclude_tool_calls=False,
+                session_id=session_id
+            )
+            
+            if existing_history:
+                self._set_current_session_id(session_id)
+                
+                transcription = None
+                summary = None
+                for msg in existing_history:
+                    if msg['role'] == 'tool':
+                        transcription = msg['content']
+                    elif msg['role'] == 'assistant':
+                        summary = msg['content']
+                
+                if transcription:
+                    video_title, _ = get_video_metadata(video_id)
+                    title = video_title if video_title and video_title != "Unknown Title" else None
+                    if not title:
+                        title = await self._generate_short_description(transcription)
+                    
+                    short_description = await self._generate_short_description(transcription)
+                    
+                    self.session_summary_service.create_session_summary(
+                        session_id=session_id,
+                        user_id=self.user_id,
+                        agent_id=self.agent_id,
+                        title=title,
+                        short_description=short_description
+                    )
+                
+                response = self._("Session already exists. Switched to: {title}").format(
+                    title=video_id
+                )
+                if summary:
+                    response = response + "\n\n" + summary
+                
+                return {
+                    "session_id": session_id,
+                    "response": response,
+                    "messages": [AIMessage(content=response)]
+                }
+            
             try:
                 await send_message(self._("Youtube link is correct. Downloading transcription."))
                 
