@@ -2,7 +2,7 @@ from Agents.agent_base import AgentBase
 from Modules.MessageProcessor.message_processor import Message
 from SqlDB.conversation_history import ConversationHistoryService
 from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langgraph.graph import MessagesState, START, StateGraph
 from langgraph.prebuilt import tools_condition, ToolNode
 from langgraph.checkpoint.memory import MemorySaver
@@ -11,6 +11,15 @@ from typing import Any, Callable
 from .tools import add, subtract, multiply, divide, pow, sqrt
 
 class CalculatorAgent(AgentBase):
+    TOOL_MESSAGES = {
+        'add': "Adding: {a} + {b} = {result}",
+        'subtract': "Subtracting: {a} - {b} = {result}",
+        'multiply': "Multiplying: {a} × {b} = {result}",
+        'divide': "Dividing: {a} ÷ {b} = {result}",
+        'pow': "Power: {a}^{b} = {result}",
+        'sqrt': "Square root: √{a} = {result}",
+    }
+    
     def __init__(self, user_id: str, agent_id: str, agent_configuration: dict, questionnaire_answers: dict = None):
         super().__init__(user_id, agent_id, agent_configuration, questionnaire_answers)
         self.conversation_service = ConversationHistoryService()
@@ -22,11 +31,6 @@ class CalculatorAgent(AgentBase):
         )
         
         tools = [add, subtract, multiply, divide, pow, sqrt]
-        print(f"Tools registered: {[tool.name for tool in tools]}")
-        print(f"Model: {self.config.gpt_model}")
-        for tool in tools:
-            print(f"Tool {tool.name}: {tool.description}")
-        
         self.llm_with_tools = self.llm.bind_tools(tools)
         
         memory = MemorySaver()
@@ -53,20 +57,7 @@ class CalculatorAgent(AgentBase):
                     messages.append(AIMessage(content=msg['content']))
             
             messages.extend(state["messages"])
-            
             result = self.llm_with_tools.invoke(messages)
-            
-            print(f"LLM response type: {type(result)}")
-            print(f"LLM response content: {result.content if hasattr(result, 'content') else 'N/A'}")
-            print(f"Has tool_calls attribute: {hasattr(result, 'tool_calls')}")
-            if hasattr(result, 'tool_calls'):
-                print(f"Tool calls: {result.tool_calls}")
-                if result.tool_calls:
-                    print(f"Tool calls detected: {result.tool_calls}")
-                else:
-                    print("WARNING: No tool calls in response!")
-            else:
-                print("WARNING: Response doesn't have tool_calls attribute!")
             
             return {"messages": [result]}
         
@@ -79,6 +70,15 @@ class CalculatorAgent(AgentBase):
         
         return builder.compile(checkpointer=memory)
     
+    def _format_tool_call_message(self, tool_name: str, args: dict, result: str) -> str:
+        template = self.TOOL_MESSAGES.get(tool_name)
+        if template:
+            return self._(template).format(**args, result=result)
+        return f"{tool_name}({args}) = {result}"
+    
+    def _format_final_result_message(self, result: str) -> str:
+        return self._("Result: {result}").format(result=result)
+    
     def _save_message(self, role: str, content: str, session_id: str):
         self.conversation_service.save_message(
             self.user_id,
@@ -88,31 +88,6 @@ class CalculatorAgent(AgentBase):
             session_id=session_id
         )
     
-    def _format_tool_usage(self, messages: list) -> str:
-        tool_info = []
-        tool_results = {}
-        
-        for msg in messages:
-            if isinstance(msg, ToolMessage):
-                tool_results[msg.tool_call_id] = msg.content
-            
-            if isinstance(msg, AIMessage) and hasattr(msg, 'tool_calls') and msg.tool_calls:
-                for tool_call in msg.tool_calls:
-                    tool_name = tool_call.get('name', 'unknown')
-                    tool_args = tool_call.get('args', {})
-                    tool_call_id = tool_call.get('id', '')
-                    
-                    args_str = ' '.join([f"{k} = {v}" for k, v in tool_args.items()])
-                    tool_info.append(f"{tool_name} {args_str}")
-                    
-                    if tool_call_id in tool_results:
-                        result = tool_results[tool_call_id]
-                        tool_info.append(f"result {result}")
-        
-        if tool_info:
-            return '\n'.join(tool_info) + '\n\n'
-        return ''
-    
     async def ask(self, message: Message, send_message: Callable[[str], Any], stream_chunk: Callable[[str, str], Any] = None) -> str:
         session_id = f"{self.user_id}:{self.agent_id}"
         
@@ -120,17 +95,37 @@ class CalculatorAgent(AgentBase):
             config = {"configurable": {"thread_id": session_id}}
             messages = [HumanMessage(content=message.text)]
             
-            print(f"Invoking react graph with message: {message.text}")
-            result = self.react_graph.invoke({"messages": messages}, config)
+            pending_tool_calls = {}
             
-            print(f"Graph result messages count: {len(result['messages'])}")
-            for i, msg in enumerate(result['messages']):
-                print(f"Message {i}: type={type(msg).__name__}, has tool_calls={hasattr(msg, 'tool_calls')}")
-                if hasattr(msg, 'tool_calls') and msg.tool_calls:
-                    print(f"  Tool calls: {msg.tool_calls}")
+            async for event in self.react_graph.astream_events({"messages": messages}, config, version="v2"):
+                event_type = event.get("event")
+                
+                if event_type == "on_chat_model_end":
+                    output = event.get("data", {}).get("output")
+                    if output and hasattr(output, 'tool_calls') and output.tool_calls:
+                        for tool_call in output.tool_calls:
+                            tool_call_id = tool_call.get('id', '')
+                            pending_tool_calls[tool_call_id] = {
+                                'name': tool_call.get('name', 'unknown'),
+                                'args': tool_call.get('args', {})
+                            }
+                
+                elif event_type == "on_tool_end":
+                    tool_output = event.get("data", {}).get("output")
+                    if tool_output is not None:
+                        tool_call_id = tool_output.tool_call_id if hasattr(tool_output, 'tool_call_id') else None
+                        result_value = tool_output.content if hasattr(tool_output, 'content') else str(tool_output)
+                        
+                        if tool_call_id and tool_call_id in pending_tool_calls:
+                            tool_info = pending_tool_calls.pop(tool_call_id)
+                            tool_msg = self._format_tool_call_message(tool_info['name'], tool_info['args'], result_value)
+                            await send_message(tool_msg)
             
-            last_message = result['messages'][-1]
-            response_content = last_message.content if hasattr(last_message, 'content') else str(last_message)
+            final_state = self.react_graph.get_state(config)
+            result_messages = final_state.values.get("messages", [])
+            
+            last_message = result_messages[-1] if result_messages else None
+            response_content = last_message.content if last_message and hasattr(last_message, 'content') else ""
             
             import re
             numbers = re.findall(r'-?\d+\.?\d*', response_content)
@@ -147,15 +142,15 @@ class CalculatorAgent(AgentBase):
             self._save_message('user', message.text, session_id)
             self._save_message('assistant', response_content, session_id)
             
-            for msg in result['messages']:
+            for msg in result_messages:
                 if hasattr(msg, 'tool_calls') and msg.tool_calls:
                     for tool_call in msg.tool_calls:
                         self._save_message('tool', f"{tool_call['name']}({tool_call.get('args', {})})", session_id)
             
-            return self.response(response_content)
+            final_result_msg = self._format_final_result_message(response_content)
+            return self.response(final_result_msg)
         except Exception as e:
             import traceback
-            print(f"Error in ask: {e}")
             traceback.print_exc()
             error_msg = self._("Error processing calculation: {error}").format(error=str(e))
             self._save_message('user', message.text, session_id)

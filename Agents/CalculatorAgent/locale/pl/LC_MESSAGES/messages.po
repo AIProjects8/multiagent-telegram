@@ -17,3 +17,24 @@ msgstr "Jesteś pomocnym asystentem odpowiedzialnym za wykonywanie obliczeń ary
 msgid "Error processing calculation: {error}"
 msgstr "Błąd przetwarzania obliczeń: {error}"
 
+msgid "Adding: {a} + {b} = {result}"
+msgstr "Dodawanie: {a} + {b} = {result}"
+
+msgid "Subtracting: {a} - {b} = {result}"
+msgstr "Odejmowanie: {a} - {b} = {result}"
+
+msgid "Multiplying: {a} × {b} = {result}"
+msgstr "Mnożenie: {a} × {b} = {result}"
+
+msgid "Dividing: {a} ÷ {b} = {result}"
+msgstr "Dzielenie: {a} ÷ {b} = {result}"
+
+msgid "Power: {a}^{b} = {result}"
+msgstr "Potęga: {a}^{b} = {result}"
+
+msgid "Square root: √{a} = {result}"
+msgstr "Pierwiastek kwadratowy: √{a} = {result}"
+
+msgid "Result: {result}"
+msgstr "Wynik: {result}"
+

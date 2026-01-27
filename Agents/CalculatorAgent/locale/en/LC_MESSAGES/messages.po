@@ -17,3 +17,24 @@ msgstr "You are a helpful assistant tasked with performing arithmetic on a set o
 msgid "Error processing calculation: {error}"
 msgstr "Error processing calculation: {error}"
 
+msgid "Adding: {a} + {b} = {result}"
+msgstr "Adding: {a} + {b} = {result}"
+
+msgid "Subtracting: {a} - {b} = {result}"
+msgstr "Subtracting: {a} - {b} = {result}"
+
+msgid "Multiplying: {a} × {b} = {result}"
+msgstr "Multiplying: {a} × {b} = {result}"
+
+msgid "Dividing: {a} ÷ {b} = {result}"
+msgstr "Dividing: {a} ÷ {b} = {result}"
+
+msgid "Power: {a}^{b} = {result}"
+msgstr "Power: {a}^{b} = {result}"
+
+msgid "Square root: √{a} = {result}"
+msgstr "Square root: √{a} = {result}"
+
+msgid "Result: {result}"
+msgstr "Result: {result}"
+
