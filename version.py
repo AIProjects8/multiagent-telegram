@@ -1,6 +1,9 @@
-VERSION = "0.0.24"
+VERSION = "0.0.25"
 
 ReleaseNotes = """
+0.0.25:
+- CalculatorAgent displays tool results in the response.
+
 0.0.24:
 - it's possible to send voice messages and get text response from the bot.
 
