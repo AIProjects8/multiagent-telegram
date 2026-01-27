@@ -92,6 +92,28 @@ Transkrypcja:
 {transcription}"""
 }
 
+SHORT_DESCRIPTION_PROMPTS = {
+    "en": """Write a short description of the YouTube transcription in 2-3 sentences. Use plain text only and keep the language the same as the transcription.
+
+Transcription:
+{transcription}""",
+    "pl": """Napisz krótką charakterystykę transkrypcji z YouTube w 2-3 zdaniach. Użyj zwykłego tekstu i zachowaj język zgodny z transkrypcją.
+
+Transkrypcja:
+{transcription}"""
+}
+
+TITLE_PROMPTS = {
+    "en": """Create a concise one-sentence title for this YouTube transcription. Use plain text only and keep the language the same as the transcription.
+
+Transcription:
+{transcription}""",
+    "pl": """Utwórz zwięzły tytuł w jednym zdaniu dla tej transkrypcji z YouTube. Użyj zwykłego tekstu i zachowaj język zgodny z transkrypcją.
+
+Transkrypcja:
+{transcription}"""
+}
+
 async def summarize_transcription(transcription: str, llm, stream_chunk, language: str = "en"):
     from langchain_core.messages import HumanMessage
     from Agents.streaming_utils import stream_llm_response
@@ -107,4 +129,20 @@ async def summarize_transcription(transcription: str, llm, stream_chunk, languag
         error_msg = f"Error generating summary: {e}"
         print(error_msg)
         return error_msg
+
+
+async def generate_short_description(transcription: str, llm, language: str = "en") -> str:
+    from langchain_core.messages import HumanMessage
+    prompt_template = SHORT_DESCRIPTION_PROMPTS.get(language, SHORT_DESCRIPTION_PROMPTS["en"])
+    prompt = prompt_template.format(transcription=transcription)
+    response = await llm.ainvoke([HumanMessage(content=prompt)])
+    return response.content.strip()
+
+
+async def generate_title_from_transcription(transcription: str, llm, language: str = "en") -> str:
+    from langchain_core.messages import HumanMessage
+    prompt_template = TITLE_PROMPTS.get(language, TITLE_PROMPTS["en"])
+    prompt = prompt_template.format(transcription=transcription)
+    response = await llm.ainvoke([HumanMessage(content=prompt)])
+    return response.content.strip()
 
