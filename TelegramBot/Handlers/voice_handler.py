@@ -25,6 +25,11 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     os.remove(audio_path)
     
+    config = Config.from_env()
+    
+    if config.display_transcription:
+        await update.message.reply_text(f"📝 {transcribed_text}")
+    
     ui_language = update.effective_user.language_code or 'en'
     
     telegram_user_id: int = update.message.from_user.id
@@ -45,18 +50,15 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(which_agent_response)
         return
     
-    switched = get_agent_rooter().switch(message_obj)
-    
-    if switched:
-        await update.message.reply_text(f"Switched to agent: {get_agent_rooter().current_agents[user_id]['name']}")
+    switch_message = get_agent_rooter().switch(message_obj)
+    if switch_message:
+        await update.message.reply_text(switch_message)
     
     if get_agent_rooter().is_only_switch_command(message_obj.text):
         return
     
     async def send_message(text: str):
         await update.message.reply_text(text)
-    
-    config = Config.from_env()
     
     if not config.voice_response:
         streaming_handler = TelegramStreamingHandler(update)

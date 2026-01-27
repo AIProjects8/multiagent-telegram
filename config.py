@@ -13,6 +13,7 @@ class Config:
     langsmith_api_key: str
     open_weather_map_api_key: str
     voice_response: bool
+    display_transcription: bool
     gpt_model: str
     allowed_user_ids: list[int]
     app_keyword: str
@@ -44,6 +45,7 @@ class Config:
             langsmith_api_key=os.getenv("LANGSMITH_API_KEY"),
             open_weather_map_api_key=os.getenv("OPEN_WEATHER_MAP_API_KEY"),
             voice_response=os.getenv("VOICE_RESPONSE", "false").lower() == "true",
+            display_transcription=os.getenv("DISPLAY_TRANSCRIPTION", "false").lower() == "true",
             gpt_model=os.getenv("GPT_MODEL"),
             allowed_user_ids=allowed_user_ids,
             app_keyword=os.getenv("APP_KEYWORD"),

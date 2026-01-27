@@ -1,6 +1,13 @@
-VERSION = "0.0.25"
+VERSION = "0.0.26"
 
 ReleaseNotes = """
+
+0.0.26:
+- Fixed problems with switching agents in voice handler.
+- Fixed translations in voice handler.
+- display transcription of voice messages in the chat.
+- fixed problem with logo error message
+
 0.0.25:
 - CalculatorAgent displays tool results in the response.
 
