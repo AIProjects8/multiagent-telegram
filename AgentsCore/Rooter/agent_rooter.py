@@ -119,19 +119,21 @@ class AgentRooter:
         return agent_instance
 
     def find_agent_in_message(self, message: Message):
-        msg = message.text.lower()
+        msg = message.text.lower().strip()
         for kw, agent in self._agent_map.items():
             search = f"{self._app_keyword} {kw}"
-            if search in msg:
+            if msg.startswith(search):
                 return agent
         return None
     
-    def is_only_switch_command(self, text: str) -> bool:
-        msg = text.lower()
+    def is_only_switch_command(self, message: Message) -> bool:
+        msg = message.text.lower()
         for kw in self._agent_map.keys():
             switch_cmd = f"{self._app_keyword} {kw}"
             if msg == switch_cmd:
                 return True
+        if self._check_invalid_agent_request(message) is not None:
+            return True
         return False
     
     def _extract_words(self, text: str) -> list:
@@ -142,25 +144,19 @@ class AgentRooter:
         msg_lower = message.text.lower().strip()
         app_keyword_pattern = f"{self._app_keyword} "
         
-        if app_keyword_pattern not in msg_lower:
+        if not msg_lower.startswith(app_keyword_pattern):
             return None
         
         words = self._extract_words(msg_lower)
         if len(words) < 2:
             return None
         
-        app_keyword_index = -1
-        for i, word in enumerate(words):
-            if word == self._app_keyword and i + 1 < len(words):
-                app_keyword_index = i
-                break
-        
-        if app_keyword_index == -1:
+        if words[0] != self._app_keyword:
             return None
         
-        requested_keyword = words[app_keyword_index + 1] if app_keyword_index + 1 < len(words) else None
+        requested_keyword = words[1]
         
-        if requested_keyword and requested_keyword not in self._agent_map:
+        if requested_keyword not in self._agent_map:
             return requested_keyword
         
         return None

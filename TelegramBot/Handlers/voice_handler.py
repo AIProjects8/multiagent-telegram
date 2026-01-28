@@ -54,7 +54,7 @@ async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if switch_message:
         await update.message.reply_text(switch_message)
     
-    if get_agent_rooter().is_only_switch_command(message_obj.text):
+    if get_agent_rooter().is_only_switch_command(message_obj):
         return
     
     async def send_message(text: str):
