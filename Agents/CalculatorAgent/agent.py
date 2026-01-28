@@ -9,6 +9,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from config import Config
 from typing import Any, Callable
 from .tools import add, subtract, multiply, divide, pow, sqrt
+import re
 
 class CalculatorAgent(AgentBase):
     TOOL_MESSAGES = {
@@ -88,6 +89,47 @@ class CalculatorAgent(AgentBase):
             session_id=session_id
         )
     
+    def _extract_numeric_result(self, text: str) -> str:
+        numbers = re.findall(r'-?\d+\.?\d*', text)
+        if not numbers:
+            return text
+        try:
+            num_value = float(numbers[-1])
+            if num_value.is_integer():
+                return str(int(num_value))
+            return f"{num_value:.10f}".rstrip('0').rstrip('.')
+        except ValueError:
+            return numbers[-1]
+    
+    def _handle_chat_model_end(self, event: dict, pending_tool_calls: dict):
+        output = event.get("data", {}).get("output")
+        if output and hasattr(output, 'tool_calls') and output.tool_calls:
+            for tool_call in output.tool_calls:
+                tool_call_id = tool_call.get('id', '')
+                pending_tool_calls[tool_call_id] = {
+                    'name': tool_call.get('name', 'unknown'),
+                    'args': tool_call.get('args', {})
+                }
+    
+    async def _handle_tool_end(self, event: dict, pending_tool_calls: dict, send_message: Callable[[str], Any]):
+        tool_output = event.get("data", {}).get("output")
+        if tool_output is not None:
+            tool_call_id = tool_output.tool_call_id if hasattr(tool_output, 'tool_call_id') else None
+            result_value = tool_output.content if hasattr(tool_output, 'content') else str(tool_output)
+            
+            if tool_call_id and tool_call_id in pending_tool_calls:
+                tool_info = pending_tool_calls.pop(tool_call_id)
+                tool_msg = self._format_tool_call_message(tool_info['name'], tool_info['args'], result_value)
+                await send_message(tool_msg)
+    
+    def _save_conversation(self, user_input: str, response: str, result_messages: list, session_id: str):
+        self._save_message('user', user_input, session_id)
+        self._save_message('assistant', response, session_id)
+        for msg in result_messages:
+            if hasattr(msg, 'tool_calls') and msg.tool_calls:
+                for tool_call in msg.tool_calls:
+                    self._save_message('tool', f"{tool_call['name']}({tool_call.get('args', {})})", session_id)
+    
     async def ask(self, message: Message, send_message: Callable[[str], Any], stream_chunk: Callable[[str, str], Any] = None) -> str:
         session_id = f"{self.user_id}:{self.agent_id}"
         
@@ -101,25 +143,9 @@ class CalculatorAgent(AgentBase):
                 event_type = event.get("event")
                 
                 if event_type == "on_chat_model_end":
-                    output = event.get("data", {}).get("output")
-                    if output and hasattr(output, 'tool_calls') and output.tool_calls:
-                        for tool_call in output.tool_calls:
-                            tool_call_id = tool_call.get('id', '')
-                            pending_tool_calls[tool_call_id] = {
-                                'name': tool_call.get('name', 'unknown'),
-                                'args': tool_call.get('args', {})
-                            }
-                
+                    self._handle_chat_model_end(event, pending_tool_calls)
                 elif event_type == "on_tool_end":
-                    tool_output = event.get("data", {}).get("output")
-                    if tool_output is not None:
-                        tool_call_id = tool_output.tool_call_id if hasattr(tool_output, 'tool_call_id') else None
-                        result_value = tool_output.content if hasattr(tool_output, 'content') else str(tool_output)
-                        
-                        if tool_call_id and tool_call_id in pending_tool_calls:
-                            tool_info = pending_tool_calls.pop(tool_call_id)
-                            tool_msg = self._format_tool_call_message(tool_info['name'], tool_info['args'], result_value)
-                            await send_message(tool_msg)
+                    await self._handle_tool_end(event, pending_tool_calls, send_message)
             
             final_state = self.react_graph.get_state(config)
             result_messages = final_state.values.get("messages", [])
@@ -127,25 +153,9 @@ class CalculatorAgent(AgentBase):
             last_message = result_messages[-1] if result_messages else None
             response_content = last_message.content if last_message and hasattr(last_message, 'content') else ""
             
-            import re
-            numbers = re.findall(r'-?\d+\.?\d*', response_content)
-            if numbers:
-                try:
-                    num_value = float(numbers[-1])
-                    if num_value.is_integer():
-                        response_content = str(int(num_value))
-                    else:
-                        response_content = f"{num_value:.10f}".rstrip('0').rstrip('.')
-                except ValueError:
-                    response_content = numbers[-1]
+            response_content = self._extract_numeric_result(response_content)
             
-            self._save_message('user', message.text, session_id)
-            self._save_message('assistant', response_content, session_id)
-            
-            for msg in result_messages:
-                if hasattr(msg, 'tool_calls') and msg.tool_calls:
-                    for tool_call in msg.tool_calls:
-                        self._save_message('tool', f"{tool_call['name']}({tool_call.get('args', {})})", session_id)
+            self._save_conversation(message.text, response_content, result_messages, session_id)
             
             final_result_msg = self._format_final_result_message(response_content)
             return self.response(final_result_msg)
